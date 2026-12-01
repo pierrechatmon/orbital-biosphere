@@ -1,0 +1,4 @@
+mission_time,sensor,severity,value,unit,change,message
+17:40,O2,CAUTION,144.99,mmHg,RAISED,Oxygen is outside the normal range. Check the oxygen generator.
+39:34,PRESSURE,CAUTION,98.98,kPa,RAISED,Pressure is dropping. Possible leak. Start a leak check.
+47:08,O2,WARNING,129.99,mmHg,RAISED,Oxygen is well below normal. Restore the oxygen supply.

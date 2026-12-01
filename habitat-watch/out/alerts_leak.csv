@@ -1,0 +1,5 @@
+mission_time,sensor,severity,value,unit,change,message
+10:18,PRESSURE,CAUTION,98.99,kPa,RAISED,Pressure is dropping. Possible leak. Start a leak check.
+11:27,O2,CAUTION,144.97,mmHg,RAISED,Oxygen is outside the normal range. Check the oxygen generator.
+19:51,PRESSURE,WARNING,89.99,kPa,RAISED,Cabin has lost over 10% of its air. Find and seal the leak.
+21:44,O2,WARNING,129.98,mmHg,RAISED,Oxygen is well below normal. Restore the oxygen supply.

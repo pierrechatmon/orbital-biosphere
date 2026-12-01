@@ -1,0 +1,4 @@
+mission_time,sensor,severity,value,unit,change,message
+09:33,CO2,CAUTION,2.5,mmHg,RAISED,CO2 is climbing toward the limit. Check the scrubber.
+10:35,CO2,WARNING,3.0,mmHg,RAISED,Over the NASA limit of 3 mmHg. Crews report headaches here. Fix the scrubber now.
+13:41,CO2,EMERGENCY,4.5,mmHg,RAISED,"Crew will feel it: fatigue and nausea. Move crew, start backup CO2 removal."
