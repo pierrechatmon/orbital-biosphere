@@ -13,7 +13,7 @@ Three of my interests meet here: space, biology and security. A habitat is a sea
 | Module | What it does | Status |
 |---|---|---|
 | 01. [habitat-watch](habitat-watch/) | Simulates cabin air, breaks a part on purpose and raises alerts against NASA limits | Built and verified |
-| 02. Infrastructure security | Live dashboards in Splunk, a spoofed sensor injected on purpose, and the check that catches it | Next |
+| 02. [Infrastructure security](habitat-watch/splunk/) | A Splunk dashboard, a spoofed CO2 sensor injected on purpose, and the cross-check that catches it | Built and verified |
 | 03. Mission control | Live and historical readings on one screen, in NASA's Open MCT | Planned |
 | 04. Biological infrastructure | Plants that use CO2 and make oxygen, tied into the air model | Planned |
 | 05. Space architecture | Crew quarters, lab and galley interiors | Planned |
@@ -21,16 +21,23 @@ Three of my interests meet here: space, biology and security. A habitat is a sea
 
 Every module writes its data in one [shared telemetry format](habitat-watch/TELEMETRY.md), so each new system plugs into the ones before it.
 
-## Try module 01
+## Try it
 
 ```
 cd habitat-watch
 python -m pip install matplotlib
 python habitat_watch.py --scenario scrubber
+python habitat_watch.py --scenario spoof --integrity off
+python habitat_watch.py --scenario spoof
 python test_habitat_watch.py
 ```
 
-With four crew in a 150 cubic meter cabin, a dead CO2 scrubber puts the air over NASA's limit in about two and a half hours.
+Two results so far:
+
+- With four crew in a 150 cubic meter cabin, a dead CO2 scrubber puts the air over NASA's limit in about two and a half hours.
+- A spoofed CO2 sensor hides that failure completely. Checking it against cabin pressure catches the lie in about two hours.
+
+![Splunk dashboard, spoofed sensor run](habitat-watch/splunk/dashboard_run2.png)
 
 ## The story so far
 

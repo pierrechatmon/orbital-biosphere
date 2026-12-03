@@ -12,8 +12,8 @@ import habitat_watch as hw
 CREW, VOLUME, FAULT_HOUR = 4, 150.0, 8.0
 
 
-def simulate(scenario, hours=24):
-    return hw.run(scenario, hours, CREW, VOLUME, FAULT_HOUR, seed=7)
+def simulate(scenario, hours=24, integrity=True):
+    return hw.run(scenario, hours, CREW, VOLUME, FAULT_HOUR, seed=7, integrity=integrity)
 
 
 def test_nominal_run_raises_no_alerts():
@@ -58,12 +58,32 @@ def test_telemetry_follows_the_shared_format():
     *_, telemetry = simulate("scrubber")
     readings = [t for t in telemetry if t["type"] == "reading"]
     alerts = [t for t in telemetry if t["type"] == "alert"]
-    assert len(readings) == 3 * (24 * 60 + 1), "three sensors, every minute"
+    assert len(readings) == 4 * (24 * 60 + 1), "three sensors plus the integrity check, every minute"
     assert len(alerts) == 3
     for record in readings:
         assert set(record) == {"type", "t_min", "time", "module", "sensor", "value", "unit", "severity"}
         assert record["module"] == "life-support"
         assert record["severity"] in hw.SEVERITY_RANK
+
+
+def test_spoofed_sensor_hides_the_failure_without_the_cross_check():
+    rows, alerts, *_ = simulate("spoof", integrity=False)
+    assert alerts == [], "with the cross-check off, the attack should go unnoticed"
+    assert max(r[2] for r in rows) < hw.CO2_CAUTION, "the sensor keeps reporting normal air"
+    assert max(r[7] for r in rows) > hw.CO2_EMERGENCY, "while the real air is past the emergency level"
+
+
+def test_cross_check_catches_the_spoofed_sensor():
+    _, alerts, fault_minute, *_ = simulate("spoof")
+    raised = [a for a in alerts if a[1] == "INTEGRITY" and a[5] == "RAISED"]
+    assert [a[2] for a in raised] == ["WARNING", "EMERGENCY"], raised
+    assert raised[0][0] - fault_minute < 180, "caught within three hours of the fault"
+
+
+def test_cross_check_stays_quiet_when_sensors_are_honest():
+    for scenario, hours in (("nominal", 24), ("scrubber", 24), ("leak", 24), ("oxygen", 48)):
+        _, alerts, *_ = simulate(scenario, hours)
+        assert not [a for a in alerts if a[1] == "INTEGRITY"], f"false integrity alert in {scenario}"
 
 
 if __name__ == "__main__":

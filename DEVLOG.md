@@ -6,7 +6,7 @@ Version numbers count public releases. The builds before the first release are d
 
 ## November 29, 2026: the idea
 
-I wanted one project that joins space and biology and still shows the security and IT skills I am applying for jobs with. I picked a space habitat, in the style of the ISS.
+I wanted one project that joins space, biology and security. I picked a space habitat, in the style of the ISS.
 
 The first question was what to build first. A whole station is months of work. The air is the first thing a crew needs, so I started there.
 
@@ -55,7 +55,7 @@ There was a real debate about what comes next.
 - **Option A, shell first.** Copy the order the ISS was built in: a core module, then a hub with standard ports, then design the rooms inside a real-size shell.
 - **Option B, inside out.** Make the habitat function first: air, then security, then mission control. Design the rooms later.
 
-I went with B. I have already shown CAD work elsewhere. Splunk, telemetry and mission control software are the new skills, and they are the ones employers ask for.
+I went with B. A habitat that works comes before a habitat that looks good, so the monitoring, the security and the mission control software come first.
 
 One idea from option A survived: a standard that every module plugs into. That became the shared telemetry format.
 
@@ -112,17 +112,55 @@ Known bug: the last line of the report says a chart was saved even when matplotl
 
 The report said a chart was saved even when no chart was drawn. Cause: `draw_chart` never told the rest of the program whether it worked. Fix: it now returns True or False, and the last line only mentions the chart when it exists. Tested both ways, and all six checks pass.
 
-## December 1: version 0.1, first public release
+## December 1: version 1, first public release
 
-Published the repository. Version 0.1 contains module 01, habitat-watch: the air model, four scenarios, the alert logic, six checks and the shared telemetry format.
+Published the repository at github.com/pierrechatmon/orbital-biosphere. Version 1 contains module 01, habitat-watch: the air model, four scenarios, the alert logic, six checks and the shared telemetry format.
+
+## December 1: the data goes into Splunk
+
+Started a Splunk Cloud trial and uploaded the scrubber run. Splunk is the tool many security teams use to search logs, so this is the same work a SOC analyst does, on my own data.
+
+Two problems, both worth remembering.
+
+1. **257 lines became one event.** With the default settings Splunk glued many lines together. Fix: set the source type to `_json`, under Structured. After that the file came in as 4,326 events, one per line.
+2. **The search came back empty the next time I opened it.** Nothing was lost. The time picker had reset to the last 24 hours, and my events are stamped with mission time. Fix: set it to All time. Lesson: before deciding data is gone, check the time range.
+
+Before the first search I predicted 3 alerts. The search `type=alert | stats count` returned 3.
+
+Then I built a dashboard: three number tiles, a CO2 chart with the limit lines drawn on it, oxygen, pressure and the alert log. One small bug there too. The tiles showed 9 and 13 instead of 9.48 and 13.4, because the tile rounds by default. Fix: set the number of decimal places in the dashboard source.
+
+## December 2: the spoofed sensor
+
+Module 01 trusts its sensors. This entry is about what happens when one lies.
+
+First I listed how a reading could be faked: at the sensor, on the wire, in the software through a bad update, or by an insider. Then I picked the simplest fake to build, a replay. After the scrubber fails, the CO2 sensor repeats its own last normal hour.
+
+Two predictions before running it.
+
+| Run | My prediction | Result |
+|---|---|---|
+| Spoof, cross-check off | No alerts at all | No alerts. Sensor showed a peak of 2.10 mmHg. The real air reached 9.48. |
+| Spoof, cross-check on | Caught, but later than 09:33 | Warning at 10:06, emergency at 13:42 |
+
+Both held.
+
+The check works because CO2 is a gas. When it builds up, cabin pressure rises. If pressure climbs and the CO2 sensor stays flat, the two disagree, and the program raises an alert on the disagreement. It caught the fake 2 hours 6 minutes after the fault, 33 minutes slower than an honest sensor would have.
+
+Added three checks to the test file, nine in total. One of them proves the cross-check raises no false alarm in any honest run.
+
+Loaded the spoofed run into Splunk and added a second half to the dashboard: what the sensor reported, the pressure clue, the disagreement line and the two integrity alerts.
+
+What I am not claiming: this check is not ready for a real habitat. Temperature swings and pressure control would both blur the clue, and an attacker who also fakes the pressure sensor beats it. The limits are written up in the module 02 page.
+
+## December 2: version 2
+
+Version 2 adds module 02, infrastructure security: the Splunk dashboard, the `spoof` scenario and the sensor cross-check. The write-up is in `habitat-watch/splunk/`.
 
 ## Backlog, not scheduled
 
-- A playable version: manage oxygen, water, power and food, and grow the habitat
-- AI models competing to run the habitat
-- Magazine-style case studies of each module
+- A third independent signal for the cross-check
+- Temperature in the air model
 
 ## Next
 
-- Record episode 01
-- Version 0.2 will be module 02: Splunk dashboards and the spoofed sensor check
+- Version 3 will be module 03: mission control in NASA's Open MCT

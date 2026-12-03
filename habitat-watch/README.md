@@ -19,22 +19,25 @@ Three of my interests meet in one place here.
 ## What it does
 
 1. Models a habitat with a crew, a cabin volume, a CO2 scrubber and an oxygen generator.
-2. Injects one fault: a scrubber failure, an oxygen generator failure or a slow leak.
+2. Injects one fault: a scrubber failure, an oxygen generator failure, a slow leak, or a scrubber failure hidden by a spoofed sensor.
 3. Reads three noisy sensors every minute: carbon dioxide, inspired oxygen and cabin pressure.
 4. Judges each reading against limits and raises a CAUTION, WARNING or EMERGENCY.
-5. Writes an alert log, a readings file, a chart and a telemetry stream in the [shared format](TELEMETRY.md) every later module will use.
+5. Checks the CO2 sensor against cabin pressure, so a sensor that lies gets caught.
+6. Writes an alert log, a readings file, a chart and a telemetry stream in the [shared format](TELEMETRY.md) every later module will use.
 
 ## Run it
 
 ```
-pip install matplotlib
+python -m pip install matplotlib
 python habitat_watch.py --scenario scrubber
 python habitat_watch.py --scenario leak
 python habitat_watch.py --scenario oxygen --hours 48
 python habitat_watch.py --scenario nominal
+python habitat_watch.py --scenario spoof --integrity off
+python habitat_watch.py --scenario spoof
 ```
 
-Options: `--crew 4`, `--volume 150` (cubic meters), `--fault-hour 8`, `--seed 7`.
+Options: `--crew 4`, `--volume 150` (cubic meters), `--fault-hour 8`, `--seed 7`, `--integrity on` or `off`.
 
 ## Sample output
 
@@ -51,13 +54,24 @@ First alert came 1 h 33 min after the fault.
 
 With a crew of four in a 150 cubic meter cabin, a dead scrubber puts the air over NASA's limit in about two and a half hours.
 
+## The spoofed sensor
+
+The `spoof` scenario is the same scrubber failure, but the CO2 sensor replays old normal readings to hide it.
+
+![Spoofed sensor run](out/chart_spoof.png)
+
+- With `--integrity off`, no alert is raised. The sensor reports a peak of 2.10 mmHg while the real air reaches 9.48.
+- With the check on, the program notices that cabin pressure is rising and the CO2 sensor cannot explain it. It raises a warning at 10:06 and an emergency at 13:42.
+
+The full write-up, the Splunk dashboard and the known limits are in [module 02](splunk/).
+
 ## How I checked it
 
 ```
 python test_habitat_watch.py
 ```
 
-Six checks, all passing. The main one is a hand calculation:
+Nine checks, all passing. Three cover the spoofed sensor: the attack works with the check off, the check catches it, and the check stays quiet in every honest run. The main check is a hand calculation:
 
 - Four crew make about 3.9 moles of CO2 an hour.
 - In a 150 cubic meter cabin at 22 C, that adds about 0.48 mmHg an hour.
@@ -98,6 +112,7 @@ This is a teaching model, not flight software.
 - Each crew member makes 1.04 kg of CO2 and uses 0.84 kg of oxygen per day, at a steady rate. Real rates change with sleep and exercise.
 - A failed part fails completely. There is no backup system and no repair.
 - Humidity, temperature and trace gases are left out.
+- Cabin pressure is not actively controlled. That is why the sensor cross-check works so cleanly here. [Module 02](splunk/) lists what a real one would need.
 
 ## Roadmap
 
@@ -106,7 +121,7 @@ This is a teaching model, not flight software.
 | Module | What it adds | Tools |
 |---|---|---|
 | 01. Habitat-Watch (this one) | Air model, faults, alerts, telemetry | Python |
-| 02. Infrastructure security | Live dashboards, a spoofed sensor injected on purpose, and the check that catches it | Splunk, Python |
+| 02. [Infrastructure security](splunk/) (built) | A dashboard, a spoofed sensor injected on purpose, and the check that catches it | Splunk, Python |
 | 03. Mission control | Live and historical readings on one screen | NASA Open MCT |
 
 **Phase II: make it habitable**
@@ -121,4 +136,4 @@ Later phases are ambitions, not commitments.
 
 ## How it was built
 
-I built this with help from an AI assistant. I chose the project, ran every scenario, and can walk through each part of the code.
+I built this with help from an AI assistant. I chose the project, ran every scenario, fixed bugs by hand, and can walk through each part of the code.

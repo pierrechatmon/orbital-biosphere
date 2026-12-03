@@ -1,0 +1,228 @@
+<dashboard version="1.1" theme="dark">
+  <label>Habitat Watch</label>
+  <description>Life-support monitoring for Orbital Biosphere. The CO2 scrubber fails at 08:00 in both runs. In run 2 the CO2 sensor is also spoofed to hide it.</description>
+  <row>
+    <panel>
+      <html>
+        <h2>Run 1: honest sensor</h2>
+        <p>The scrubber fails and the CO2 sensor tells the truth. The normal alerts catch it.</p>
+      </html>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Alerts raised</title>
+      <single>
+        <search>
+          <query>source="telemetry_scrubber.jsonl" type=alert | stats count</query>
+          <earliest>0</earliest>
+          <latest></latest>
+        </search>
+        <option name="drilldown">none</option>
+      </single>
+    </panel>
+    <panel>
+      <title>Peak CO2 (mmHg)</title>
+      <single>
+        <search>
+          <query>source="telemetry_scrubber.jsonl" type=reading sensor=co2 | stats max(value) as peak | eval peak=round(peak, 2)</query>
+          <earliest>0</earliest>
+          <latest></latest>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0.00</option>
+      </single>
+    </panel>
+    <panel>
+      <title>Hours over the NASA limit</title>
+      <single>
+        <search>
+          <query>source="telemetry_scrubber.jsonl" type=reading sensor=co2 value&gt;=3 | stats count as minutes | eval hours=round(minutes / 60, 1) | fields hours</query>
+          <earliest>0</earliest>
+          <latest></latest>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0.0</option>
+      </single>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>CO2, 1-hour average (mmHg), with alert limits</title>
+      <chart>
+        <search>
+          <query>source="telemetry_scrubber.jsonl" type=reading sensor=co2 | timechart span=10m avg(value) as "CO2" | eval "Caution 2.5"=2.5, "NASA limit 3.0"=3.0, "Emergency 4.5"=4.5</query>
+          <earliest>0</earliest>
+          <latest></latest>
+        </search>
+        <option name="charting.chart">line</option>
+        <option name="charting.axisTitleX.visibility">collapsed</option>
+        <option name="charting.axisTitleY.text">mmHg</option>
+        <option name="charting.legend.placement">bottom</option>
+        <option name="charting.drilldown">none</option>
+        <option name="height">320</option>
+      </chart>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Inspired oxygen (mmHg)</title>
+      <chart>
+        <search>
+          <query>source="telemetry_scrubber.jsonl" type=reading sensor=o2 | timechart span=10m avg(value) as "O2" | eval "Caution 145"=145</query>
+          <earliest>0</earliest>
+          <latest></latest>
+        </search>
+        <option name="charting.chart">line</option>
+        <option name="charting.axisY.minimumNumber">140</option>
+        <option name="charting.axisY.maximumNumber">160</option>
+        <option name="charting.axisTitleX.visibility">collapsed</option>
+        <option name="charting.axisTitleY.text">mmHg</option>
+        <option name="charting.legend.placement">bottom</option>
+        <option name="charting.drilldown">none</option>
+      </chart>
+    </panel>
+    <panel>
+      <title>Cabin pressure (kPa)</title>
+      <chart>
+        <search>
+          <query>source="telemetry_scrubber.jsonl" type=reading sensor=pressure | timechart span=10m avg(value) as "Pressure" | eval "Caution 99"=99</query>
+          <earliest>0</earliest>
+          <latest></latest>
+        </search>
+        <option name="charting.chart">line</option>
+        <option name="charting.axisY.minimumNumber">96</option>
+        <option name="charting.axisY.maximumNumber">104</option>
+        <option name="charting.axisTitleX.visibility">collapsed</option>
+        <option name="charting.axisTitleY.text">kPa</option>
+        <option name="charting.legend.placement">bottom</option>
+        <option name="charting.drilldown">none</option>
+      </chart>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Alert log</title>
+      <table>
+        <search>
+          <query>source="telemetry_scrubber.jsonl" type=alert | sort t_min | table time severity sensor message</query>
+          <earliest>0</earliest>
+          <latest></latest>
+        </search>
+        <option name="drilldown">none</option>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <html>
+        <h2>Run 2: spoofed sensor</h2>
+        <p>The same failure, but the CO2 sensor replays old normal readings. The CO2 alerts never fire. A cross-check against cabin pressure catches the lie.</p>
+      </html>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Peak CO2 the sensor reported (mmHg)</title>
+      <single>
+        <search>
+          <query>source="telemetry_spoof.jsonl" type=reading sensor=co2 | stats max(value) as peak | eval peak=round(peak, 2)</query>
+          <earliest>0</earliest>
+          <latest></latest>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0.00</option>
+      </single>
+    </panel>
+    <panel>
+      <title>Alerts raised by the cross-check</title>
+      <single>
+        <search>
+          <query>source="telemetry_spoof.jsonl" type=alert sensor=integrity | stats count</query>
+          <earliest>0</earliest>
+          <latest></latest>
+        </search>
+        <option name="drilldown">none</option>
+      </single>
+    </panel>
+    <panel>
+      <title>Hours the fake went unnoticed</title>
+      <single>
+        <search>
+          <query>source="telemetry_spoof.jsonl" type=alert | stats min(t_min) as first | eval hours=round((first - 480) / 60, 1) | fields hours</query>
+          <earliest>0</earliest>
+          <latest></latest>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0.0</option>
+      </single>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>What the CO2 sensor reported (mmHg)</title>
+      <chart>
+        <search>
+          <query>source="telemetry_spoof.jsonl" type=reading sensor=co2 | timechart span=10m avg(value) as "CO2 reported" | eval "Caution 2.5"=2.5, "NASA limit 3.0"=3.0</query>
+          <earliest>0</earliest>
+          <latest></latest>
+        </search>
+        <option name="charting.chart">line</option>
+        <option name="charting.axisY.minimumNumber">0</option>
+        <option name="charting.axisY.maximumNumber">5</option>
+        <option name="charting.axisTitleX.visibility">collapsed</option>
+        <option name="charting.axisTitleY.text">mmHg</option>
+        <option name="charting.legend.placement">bottom</option>
+        <option name="charting.drilldown">none</option>
+      </chart>
+    </panel>
+    <panel>
+      <title>Cabin pressure (kPa): the clue</title>
+      <chart>
+        <search>
+          <query>source="telemetry_spoof.jsonl" type=reading sensor=pressure | timechart span=10m avg(value) as "Pressure"</query>
+          <earliest>0</earliest>
+          <latest></latest>
+        </search>
+        <option name="charting.chart">line</option>
+        <option name="charting.axisY.minimumNumber">101</option>
+        <option name="charting.axisY.maximumNumber">102.5</option>
+        <option name="charting.axisTitleX.visibility">collapsed</option>
+        <option name="charting.axisTitleY.text">kPa</option>
+        <option name="charting.legend.placement">bottom</option>
+        <option name="charting.drilldown">none</option>
+      </chart>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Sensor disagreement: pressure rise the CO2 sensor does not explain (kPa)</title>
+      <chart>
+        <search>
+          <query>source="telemetry_spoof.jsonl" type=reading sensor=integrity | timechart span=10m avg(value) as "Disagreement" | eval "Integrity limit 0.1"=0.1</query>
+          <earliest>0</earliest>
+          <latest></latest>
+        </search>
+        <option name="charting.chart">line</option>
+        <option name="charting.axisTitleX.visibility">collapsed</option>
+        <option name="charting.axisTitleY.text">kPa</option>
+        <option name="charting.legend.placement">bottom</option>
+        <option name="charting.drilldown">none</option>
+        <option name="height">300</option>
+      </chart>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Alert log, spoofed run</title>
+      <table>
+        <search>
+          <query>source="telemetry_spoof.jsonl" type=alert | sort t_min | table time severity sensor message</query>
+          <earliest>0</earliest>
+          <latest></latest>
+        </search>
+        <option name="drilldown">none</option>
+      </table>
+    </panel>
+  </row>
+</dashboard>

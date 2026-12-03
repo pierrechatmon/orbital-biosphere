@@ -1,4 +1,4 @@
-# Code tour: habitat_watch.py in six stops
+# Code tour: habitat_watch.py in seven stops
 
 Read the file top to bottom with this next to it. Each stop is one section of the code.
 
@@ -18,9 +18,11 @@ The cabin itself. It keeps count of how much CO2, oxygen and nitrogen is in the 
 - `step` moves the air forward one minute: the crew adds CO2 and uses oxygen, the machines undo that, and a leak removes a share of everything.
 - `readings` turns the gas counts into what a sensor would show.
 
-## Stop 4: The three `judge_` functions
+## Stop 4: The four `judge_` functions
 
 Each takes one reading and returns a severity and a message. This is the triage step: OK, CAUTION, WARNING or EMERGENCY.
+
+Three judge the air: `judge_co2`, `judge_o2` and `judge_pressure`. The fourth, `judge_integrity`, judges the sensors themselves. Stop 7 covers it.
 
 ## Stop 5: The `run` function
 
@@ -37,10 +39,26 @@ The main loop, one pass per minute.
 
 `print_report` prints the timeline. `draw_chart` draws the picture. `main` reads the command-line options and saves the files.
 
-## Three things to try
+## Stop 7: The spoof and the cross-check
+
+Both live inside `run`.
+
+**The spoof.** In the `spoof` scenario the scrubber dies and `spoofed` is set to True. From then on the CO2 reading is not taken from the cabin. It is copied from `co2_history`, the sensor's own last normal hour, played on a loop.
+
+**The cross-check.** At minute 59 the program saves a baseline: normal pressure and normal CO2. Every minute after that it works out two numbers.
+
+- `mismatch`: how much pressure has risen, minus the rise the CO2 sensor can explain. Near zero when the sensor is honest.
+- `implied_co2`: what CO2 would have to be if all the extra pressure were CO2.
+
+`judge_integrity` raises a WARNING when `mismatch` passes `INTEGRITY_LIMIT_KPA`, and an EMERGENCY when `implied_co2` passes the CO2 emergency level.
+
+`--integrity off` skips the check, so you can watch the attack succeed.
+
+## Four things to try
 
 1. `--crew 6`. More people make CO2 faster. The alerts come sooner.
 2. `--volume 300`. A bigger cabin dilutes the CO2. The alerts come later.
 3. Change `CO2_WARNING` from 3.0 to 4.0 and run it again. One number moved the alert.
+4. `--scenario spoof --integrity off`, then the same without `--integrity off`. Predict how many alerts each run raises.
 
 If you can predict what each change does before you run it, you understand the code.

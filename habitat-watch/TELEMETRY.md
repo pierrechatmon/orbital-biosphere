@@ -39,6 +39,15 @@ One each time a severity changes.
 
 The other fields match a reading.
 
+## Sensors so far
+
+| `sensor` | Unit | What it is |
+|---|---|---|
+| `co2` | mmHg | Carbon dioxide, 1-hour average |
+| `o2` | mmHg | Inspired oxygen, 1-hour average |
+| `pressure` | kPa | Cabin pressure |
+| `integrity` | kPa | Not a physical sensor. The pressure rise the CO2 sensor does not explain. Near zero when the sensors agree. Added in module 02. |
+
 ## Rules for new modules
 
 1. Use your own `module` name.

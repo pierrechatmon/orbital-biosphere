@@ -1,0 +1,3 @@
+mission_time,sensor,severity,value,unit,change,message
+10:06,INTEGRITY,WARNING,0.1,kPa,RAISED,CO2 sensor disagrees with cabin pressure. Gas is building up that the sensor does not show. Measure CO2 by hand.
+13:42,INTEGRITY,EMERGENCY,0.33,kPa,RAISED,CO2 sensor cannot be trusted. Pressure implies real CO2 is past 4.5 mmHg. Treat this as a CO2 emergency.
