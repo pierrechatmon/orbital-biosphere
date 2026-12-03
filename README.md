@@ -2,7 +2,9 @@
 
 A space habitat built in software, from the inside out. It starts with the air a crew breathes and adds one working system at a time.
 
-![CO2 scrubber failure](habitat-watch/out/chart_scrubber.png)
+![Splunk dashboard, spoofed sensor run](habitat-watch/splunk/dashboard_run2.png)
+
+*A spoofed CO2 sensor hides a dead scrubber. A cross-check against cabin pressure catches the lie. [See module 02.](habitat-watch/splunk/)*
 
 ## Why
 
@@ -21,6 +23,16 @@ Three of my interests meet here: space, biology and security. A habitat is a sea
 
 Every module writes its data in one [shared telemetry format](habitat-watch/TELEMETRY.md), so each new system plugs into the ones before it.
 
+## Two results so far
+
+**1. A dead CO2 scrubber puts the air over NASA's limit in about two and a half hours.** That is with four crew in a 150 cubic meter cabin.
+
+![CO2 scrubber failure](habitat-watch/out/chart_scrubber.png)
+
+**2. A spoofed CO2 sensor hides that failure completely.** Checking the sensor against cabin pressure catches the lie in about two hours.
+
+![Real CO2 against what the sensor reported](habitat-watch/out/chart_spoof.png)
+
 ## Try it
 
 ```
@@ -31,13 +43,6 @@ python habitat_watch.py --scenario spoof --integrity off
 python habitat_watch.py --scenario spoof
 python test_habitat_watch.py
 ```
-
-Two results so far:
-
-- With four crew in a 150 cubic meter cabin, a dead CO2 scrubber puts the air over NASA's limit in about two and a half hours.
-- A spoofed CO2 sensor hides that failure completely. Checking it against cabin pressure catches the lie in about two hours.
-
-![Splunk dashboard, spoofed sensor run](habitat-watch/splunk/dashboard_run2.png)
 
 ## The story so far
 
